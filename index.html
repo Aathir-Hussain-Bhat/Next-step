@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next Step | Intelligent Career Matrix</title>
+    
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/TextPlugin.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { 
+                        sans:['Outfit', 'sans-serif'],
+                        tech: ['Space Grotesk', 'sans-serif']
+                    },
+                    colors: { 
+                        void: '#020205', 
+                        surface: '#0a0a14',
+                        primary: '#8b5cf6', // Neon Violet
+                        accent: '#06b6d4', // Cyber Cyan
+                        danger: '#f43f5e',
+                        success: '#10b981',
+                        glitch: '#ec4899',
+                        creator: '#f59e0b' // Amber/Gold for Creator
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* CORE SETUP & CUSTOM SCROLLBAR */
+        :root { --cursor-x: 50%; --cursor-y: 50%; }
+        body { background-color: #020205; color: #e2e8f0; overflow-x: hidden; cursor: none; }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #020205; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8b5cf6; }
+
+        /* CUSTOM CURSOR */
+        #custom-cursor { position: fixed; top: 0; left: 0; width: 20px; height: 20px; border: 2px solid #06b6d4; border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%); transition: width 0.2s, height 0.2s, background-color 0.2s; mix-blend-mode: screen; }
+        #custom-cursor.hovering { width: 40px; height: 40px; background-color: rgba(6, 182, 212, 0.1); border-color: #8b5cf6; }
+        #cursor-trail { position: fixed; top: 0; left: 0; width: 6px; height: 6px; background: #8b5cf6; border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%, -50%); transition: 0.1s ease-out; }
+
+        /* AMBIENT MOUSE GLOW */
+        .ambient-glow { position: fixed; top: var(--cursor-y); left: var(--cursor-x); width: 600px; height: 600px; background: radial-gradient(circle, rgba(139,92,246,0.07) 0%, rgba(0,0,0,0) 50%); transform: translate(-50%, -50%); pointer-events: none; z-index: -1; }
+
+        /* GLASSMORPHISM & NEUMORPHISM FOR DARK MODE */
+        .holo-panel { background: rgba(10, 10, 20, 0.6); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid rgba(255, 255, 255, 0.05); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.01); }
+        .holo-card { background: linear-gradient(145deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%); border: 1px solid rgba(255, 255, 255, 0.05); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .holo-card:hover { border-color: rgba(6, 182, 212, 0.4); box-shadow: 0 10px 40px -10px rgba(6, 182, 212, 0.2); transform: translateY(-5px); }
+
+        /* 3D TILT EFFECT CLASSES */
+        .tilt-wrapper { perspective: 1000px; transform-style: preserve-3d; }
+        .tilt-element { transform: translateZ(30px); }
+
+        /* TEXT EFFECTS */
+        .cyber-text { font-family: 'Space Grotesk', sans-serif; text-transform: uppercase; letter-spacing: 2px; }
+        .glow-text-primary { text-shadow: 0 0 20px rgba(139, 92, 246, 0.8); }
+        .glow-text-accent { text-shadow: 0 0 20px rgba(6, 182, 212, 0.8); }
+        .gradient-text { background: linear-gradient(to right, #06b6d4, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .gradient-gold { background: linear-gradient(to right, #f59e0b, #fbbf24); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* GLITCH EFFECT FOR ESCAPE THE CROWD */
+        .glitch-mode { animation: glitchBody 0.3s forwards; }
+        @keyframes glitchBody { 0% { filter: invert(0) hue-rotate(0deg); } 20% { filter: invert(0.1) hue-rotate(90deg); } 40% { filter: invert(0) hue-rotate(-45deg); } 100% { filter: invert(0) hue-rotate(0deg); } }
+        .glitch-text { position: relative; }
+        .glitch-text::before, .glitch-text::after { content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0.8; pointer-events: none; }
+        .glitch-text::before { left: 2px; text-shadow: -2px 0 #ec4899; clip: rect(24px, 550px, 90px, 0); animation: glitch-anim 3s infinite linear alternate-reverse; }
+        .glitch-text::after { left: -2px; text-shadow: -2px 0 #06b6d4; clip: rect(85px, 550px, 140px, 0); animation: glitch-anim 2.5s infinite linear alternate-reverse; }
+        @keyframes glitch-anim { 0% { clip: rect(10px, 9999px, 31px, 0); } 20% { clip: rect(62px, 9999px, 14px, 0); } 40% { clip: rect(34px, 9999px, 88px, 0); } 60% { clip: rect(98px, 9999px, 45px, 0); } 80% { clip: rect(15px, 9999px, 76px, 0); } 100% { clip: rect(56px, 9999px, 23px, 0); } }
+
+        /* BACKGROUND PARTICLES */
+        .stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: transparent url('https://www.transparenttextures.com/patterns/stardust.png') repeat top center; opacity: 0.15; z-index: -2; pointer-events: none; }
+        .grid-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px); background-size: 50px 50px; z-index: -3; transform: perspective(500px) rotateX(60deg) translateY(-100px) scale(3); opacity: 0.2; pointer-events: none; animation: gridMove 20s linear infinite; }
+        @keyframes gridMove { 0% { background-position: 0 0; } 100% { background-position: 0 50px; } }
+
+        /* APP VIEW LOGIC */
+        .app-view { display: none; width: 100%; min-height: 100vh; position: absolute; top: 0; left: 0; padding: 2rem 1rem; padding-bottom: 8rem; }
+        .app-view.active { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+
+        /* ROADMAP TIMELINE */
+        .timeline-line { position: absolute; left: 24px; top: 0; bottom: 0; width: 2px; background: linear-gradient(to bottom, #8b5cf6, rgba(139,92,246,0)); z-index: 0; }
+        .timeline-node { position: absolute; left: 19px; width: 12px; height: 12px; background: #020205; border: 2px solid #06b6d4; border-radius: 50%; z-index: 1; box-shadow: 0 0 10px #06b6d4; }
+
+    </style>
+</head>
+<body>
+
+    <!-- HARDWARE ACCELERATED BACKGROUNDS -->
+    <div class="stars"></div>
+    <div class="grid-bg"></div>
+    <div class="ambient-glow"></div>
+
+    <!-- CUSTOM CURSOR -->
+    <div id="custom-cursor"></div>
+    <div id="cursor-trail"></div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div id="app-container" class="relative w-full max-w-7xl mx-auto">
+
+        <!-- ==========================================
+             VIEW 0: SYSTEM BOOT (SPLASH)
+        =========================================== -->
+        <section id="view-boot" class="app-view active !justify-center">
+            <div class="w-full max-w-2xl text-left font-tech text-sm text-gray-500 mb-8" id="boot-terminal">
+                <!-- GSAP Typewriter Output -->
+            </div>
+            <div class="text-center opacity-0 transform translate-y-10" id="boot-logo">
+                <div class="w-24 h-24 mx-auto rounded-full holo-panel flex items-center justify-center mb-6 relative overflow-hidden">
+                    <div class="absolute inset-0 border-[3px] border-transparent border-t-accent border-r-primary rounded-full animate-spin" style="animation-duration: 3s;"></div>
+                    <i class="fa-solid fa-infinity text-4xl gradient-text"></i>
+                </div>
+                <h1 class="text-6xl md:text-8xl font-extrabold tracking-tighter mb-2">Next<span class="gradient-text glow-text-accent">Step</span></h1>
+                <p class="cyber-text text-accent mb-12">Neural Career Matrix v5.0</p>
+                <button class="interactive-btn holo-panel border-accent/30 text-white px-10 py-4 rounded-full font-bold hover:bg-accent/10 transition flex items-center gap-3 mx-auto group" onclick="initAuth()">
+                    <span>Initialize Sync</span> <i class="fa-solid fa-arrow-right group-hover:translate-x-2 transition"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 1: AUTHENTICATION
+        =========================================== -->
+        <section id="view-auth" class="app-view !justify-center">
+            <div class="w-full max-w-md holo-panel p-10 rounded-3xl tilt-wrapper" id="auth-card">
+                <div class="tilt-element">
+                    <h2 class="text-3xl font-bold mb-2">Identity Setup</h2>
+                    <p class="text-gray-400 mb-8 font-tech text-sm">Establish local datalink parameters.</p>
+                    
+                    <div class="space-y-6">
+                        <div class="relative group">
+                            <input type="text" id="auth-name" class="w-full bg-void/50 border border-white/10 rounded-xl px-5 py-4 text-white focus:outline-none focus:border-primary transition peer placeholder-transparent" placeholder="Designation" autocomplete="off">
+                            <label class="absolute left-5 top-4 text-gray-500 font-tech text-sm transition-all peer-focus:-top-3 peer-focus:text-xs peer-focus:text-primary peer-focus:bg-void peer-focus:px-2 peer-valid:-top-3 peer-valid:text-xs peer-valid:bg-void peer-valid:px-2">Alias / Designation</label>
+                        </div>
+                        <button onclick="startAssessment()" class="interactive-btn w-full bg-gradient-to-r from-primary to-accent text-white font-bold py-4 rounded-xl shadow-[0_0_20px_rgba(139,92,246,0.3)] hover:shadow-[0_0_30px_rgba(6,182,212,0.5)] transition">
+                            Begin Deep Calibration
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 2: DYNAMIC AI ASSESSMENT (DEEP DIVE)
+        =========================================== -->
+        <section id="view-assessment" class="app-view !justify-center">
+            <div class="w-full max-w-4xl">
+                <div class="flex justify-between items-end mb-4 font-tech text-sm">
+                    <span class="text-accent uppercase tracking-widest" id="quiz-status">Calibrating Synapses...</span>
+                    <span class="text-primary" id="quiz-progress-text">0%</span>
+                </div>
+                <div class="w-full h-2 bg-void rounded-full mb-12 border border-white/5 overflow-hidden">
+                    <div id="quiz-bar" class="h-full bg-gradient-to-r from-primary to-accent w-0 transition-all duration-300"></div>
+                </div>
+
+                <div id="quiz-container" class="relative min-h-[400px]">
+                    <h2 id="quiz-q" class="text-3xl md:text-5xl font-bold mb-12 leading-tight">Question goes here</h2>
+                    <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-6 tilt-wrapper">
+                        <!-- Options injected by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 3: NEURAL PROCESSING
+        =========================================== -->
+        <section id="view-processing" class="app-view !justify-center">
+            <div class="text-center w-full max-w-2xl relative">
+                <div class="relative w-48 h-48 mx-auto mb-12 flex items-center justify-center">
+                    <div class="absolute inset-0 border border-primary/20 rounded-full animate-[spin_10s_linear_infinite]"></div>
+                    <div class="absolute inset-4 border border-accent/30 rounded-full animate-[spin_7s_linear_infinite_reverse]"></div>
+                    <div class="absolute inset-8 border-2 border-dashed border-primary/50 rounded-full animate-[spin_5s_linear_infinite]"></div>
+                    <i class="fa-solid fa-brain text-5xl gradient-text animate-pulse"></i>
+                </div>
+                
+                <h2 class="text-3xl font-tech uppercase tracking-widest mb-6 glow-text-accent" id="proc-title">Synthesizing Pathways</h2>
+                
+                <div class="text-left bg-void/80 holo-panel p-6 rounded-xl font-tech text-sm text-gray-400 h-40 overflow-hidden relative">
+                    <div class="absolute inset-0 bg-gradient-to-b from-transparent to-void z-10 pointer-events-none"></div>
+                    <div id="proc-logs" class="space-y-2">
+                        <!-- Logs injected via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 4: COMMAND CENTER (HOME HUB)
+        =========================================== -->
+        <section id="view-home" class="app-view pt-10">
+            <!-- Header -->
+            <div class="w-full flex justify-between items-center mb-10 pb-6 border-b border-white/5">
+                <div>
+                    <p class="font-tech text-accent text-sm tracking-widest uppercase mb-1">Command Center</p>
+                    <h1 class="text-4xl font-bold" id="home-greeting">Welcome, User.</h1>
+                </div>
+                <div class="flex items-center gap-4">
+                    <!-- Glitch Toggle -->
+                    <button onclick="toggleGlitchMode()" class="holo-panel px-4 py-2 rounded-full font-tech text-xs text-glitch border-glitch/30 hover:bg-glitch/10 flex items-center gap-2 group transition">
+                        <i class="fa-solid fa-eye-slash group-hover:animate-pulse"></i> Escape Matrix
+                    </button>
+                    <div class="w-12 h-12 rounded-full holo-panel flex items-center justify-center border-accent/30 text-accent font-bold cursor-pointer hover:bg-accent/10" onclick="sysLogout()">
+                        <i class="fa-solid fa-power-off"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Grid -->
+            <div class="w-full grid grid-cols-1 xl:grid-cols-3 gap-8">
+                
+                <!-- Left Column: Identity Matrix -->
+                <div class="xl:col-span-1 space-y-8">
+                    <!-- Archetype Card -->
+                    <div class="holo-panel p-8 rounded-3xl relative overflow-hidden group">
+                        <div class="absolute -right-20 -top-20 w-64 h-64 bg-primary/10 rounded-full blur-3xl group-hover:bg-primary/20 transition duration-700"></div>
+                        <h3 class="font-tech text-gray-500 text-xs tracking-widest uppercase mb-4">Neural Archetype</h3>
+                        <h2 class="text-4xl font-extrabold gradient-text mb-2 glitch-text" id="home-archetype" data-text="The Innovator">The Innovator</h2>
+                        <p class="text-gray-400 text-sm mb-8 italic">"You synthesize chaos into structural brilliance."</p>
+                        
+                        <!-- Radar Visualization -->
+                        <div class="w-full aspect-square bg-void/50 rounded-2xl p-4 border border-white/5 relative">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Gamification Widget -->
+                    <div class="holo-panel p-6 rounded-3xl flex justify-between items-center border-l-4 border-l-success">
+                        <div>
+                            <p class="font-tech text-xs text-gray-500 uppercase tracking-widest mb-1">Current Level</p>
+                            <div class="text-2xl font-bold text-success flex items-center gap-2"><i class="fa-solid fa-shield-halved"></i> Lvl 12</div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-tech text-xs text-gray-500 uppercase tracking-widest mb-1">XP Points</p>
+                            <div class="text-xl font-bold" id="xp-counter">4,250</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Career Pathways & Action -->
+                <div class="xl:col-span-2 space-y-8 flex flex-col">
+                    
+                    <!-- Top Match Spotlight -->
+                    <div class="holo-panel p-1 rounded-3xl bg-gradient-to-br from-primary/30 to-transparent">
+                        <div class="bg-surface p-8 rounded-[22px] flex flex-col md:flex-row items-center justify-between gap-8 h-full relative overflow-hidden">
+                            <div class="relative z-10">
+                                <span class="bg-primary/20 text-primary border border-primary/30 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-4 inline-block">Primary Match</span>
+                                <h3 class="text-3xl font-bold mb-2" id="home-top-title">AI Engineer</h3>
+                                <p class="text-gray-400 mb-6 max-w-md" id="home-top-desc">Architect the neural systems that will define the next century of human evolution.</p>
+                                <div class="flex gap-4">
+                                    <button onclick="navToDetail('ai_engineer')" class="interactive-btn bg-white text-void font-bold px-6 py-3 rounded-xl hover:scale-105 transition">View Blueprint</button>
+                                </div>
+                            </div>
+                            <!-- 3D Decorative Element -->
+                            <div class="w-48 h-48 flex-shrink-0 relative tilt-wrapper hidden md:block">
+                                <div class="absolute inset-0 border-4 border-dashed border-white/10 rounded-full animate-[spin_20s_linear_infinite]"></div>
+                                <div class="absolute inset-4 border border-accent/40 rounded-full animate-[spin_15s_linear_infinite_reverse]"></div>
+                                <i class="fa-solid fa-microchip text-7xl text-white/50 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 tilt-element"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alternate Vectors (Grid) -->
+                    <div>
+                        <div class="flex justify-between items-end mb-6">
+                            <h3 class="text-xl font-tech uppercase tracking-widest text-gray-400">Alternate Vectors</h3>
+                            <button onclick="nav('view-compare')" class="text-sm font-bold text-accent hover:text-white transition flex items-center gap-2"><i class="fa-solid fa-code-compare"></i> Compare Matrix</button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="home-matches">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 5: CAREER UNIVERSE (EXPLORER)
+        =========================================== -->
+        <section id="view-universe" class="app-view pt-10">
+            <div class="w-full text-center mb-12">
+                <h1 class="text-5xl font-bold mb-4">Career Universe</h1>
+                <p class="text-gray-400 font-tech">Filter the matrix to discover highly optimized future pathways.</p>
+                
+                <div class="flex flex-wrap justify-center gap-3 mt-8" id="universe-filters">
+                    <!-- Filters dynamically injected here based on masterDB categories -->
+                </div>
+            </div>
+
+            <div class="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="universe-grid">
+                <!-- Injected via JS -->
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 6: CAREER BLUEPRINT (DETAILS)
+        =========================================== -->
+        <section id="view-detail" class="app-view pt-10 relative">
+            <button onclick="nav('view-universe')" class="absolute top-10 left-0 text-gray-400 hover:text-white interactive-btn font-tech text-sm flex items-center gap-2"><i class="fa-solid fa-arrow-left"></i> Return to Universe</button>
+            
+            <div class="w-full mt-12 grid grid-cols-1 xl:grid-cols-3 gap-8">
+                
+                <!-- Left: Master Meta -->
+                <div class="xl:col-span-1 space-y-6">
+                    <div class="holo-panel p-8 rounded-3xl border-t-4 border-t-primary">
+                        <span id="det-cat" class="text-xs font-tech text-primary tracking-widest uppercase mb-4 block">Category</span>
+                        <h1 class="text-4xl font-extrabold mb-4" id="det-title">Career Title</h1>
+                        <p class="text-gray-400 text-sm leading-relaxed mb-6" id="det-desc">Detailed description.</p>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-void/50 p-4 rounded-xl border border-white/5 flex justify-between items-center">
+                                <span class="font-tech text-xs text-gray-500 uppercase">Avg Salary</span>
+                                <span class="font-bold text-success text-lg" id="det-sal">$100k+</span>
+                            </div>
+                            <div class="bg-void/50 p-4 rounded-xl border border-white/5 flex justify-between items-center">
+                                <span class="font-tech text-xs text-gray-500 uppercase">Future Demand</span>
+                                <span class="font-bold text-accent text-lg" id="det-dem">Extreme</span>
+                            </div>
+                            <div class="bg-void/50 p-4 rounded-xl border border-white/5 flex justify-between items-center">
+                                <span class="font-tech text-xs text-gray-500 uppercase">AI Risk</span>
+                                <span class="font-bold text-yellow-400 text-lg" id="det-risk">Low</span>
+                            </div>
+                        </div>
+
+                        <button onclick="startSimulation()" class="interactive-btn w-full mt-8 bg-white text-void font-bold py-4 rounded-xl hover:bg-gray-200 transition flex items-center justify-center gap-3">
+                            <i class="fa-solid fa-vr-cardboard text-xl"></i> Launch Reality Sim
+                        </button>
+                    </div>
+
+                    <!-- Tags & Skills -->
+                    <div class="holo-panel p-6 rounded-3xl">
+                        <h3 class="font-tech text-xs uppercase tracking-widest text-gray-500 mb-4">Required Architectures (Skills)</h3>
+                        <div class="flex flex-wrap gap-2" id="det-skills"></div>
+                    </div>
+                </div>
+
+                <!-- Right: Roadmap Timeline -->
+                <div class="xl:col-span-2 holo-panel p-8 rounded-3xl relative overflow-hidden">
+                    <div class="absolute right-0 top-0 w-64 h-64 bg-accent/5 blur-[100px] pointer-events-none"></div>
+                    <h2 class="text-3xl font-bold mb-8 flex items-center gap-4"><i class="fa-solid fa-route text-accent"></i> Execution Blueprint</h2>
+                    
+                    <div class="relative pl-12 space-y-12" id="det-roadmap">
+                        <!-- GSAP Animated Nodes Injected via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 7: REALITY SIMULATION
+        =========================================== -->
+        <section id="view-sim" class="app-view !justify-center relative overflow-hidden">
+            <div class="absolute top-10 left-10 font-tech text-xs text-danger tracking-widest animate-pulse opacity-50 hidden" id="glitch-warning">WARNING: STRESS CRITICAL</div>
+            <div class="absolute top-10 right-10 font-tech text-xs text-success tracking-widest opacity-50">REC <i class="fa-solid fa-circle text-[8px] animate-pulse"></i></div>
+            
+            <div class="w-full max-w-4xl holo-panel border border-accent/20 rounded-[2rem] p-10 relative bg-void/90 backdrop-blur-3xl shadow-[0_0_50px_rgba(6,182,212,0.1)]">
+                
+                <div class="flex justify-between items-center mb-12 border-b border-white/10 pb-6">
+                    <div class="w-1/3">
+                        <div class="flex justify-between font-tech text-xs mb-2"><span class="text-gray-400">Time Elapsed</span> <span class="text-white" id="sim-clock">09:00 AM</span></div>
+                        <div class="w-full h-1 bg-white/10 rounded-full"><div id="sim-progress" class="h-1 bg-white w-[10%] transition-all duration-1000"></div></div>
+                    </div>
+                    <div class="w-1/3 text-right">
+                        <div class="flex justify-between font-tech text-xs mb-2"><span class="text-gray-400">Stress Level</span> <span class="text-danger" id="sim-stress-text">Low</span></div>
+                        <div class="w-full h-1 bg-white/10 rounded-full flex justify-end"><div id="sim-stress-bar" class="h-1 bg-danger w-[20%] transition-all duration-1000"></div></div>
+                    </div>
+                </div>
+
+                <div class="text-center min-h-[250px] flex flex-col justify-center mb-12">
+                    <p class="font-tech text-accent uppercase tracking-widest text-sm mb-6" id="sim-context">Situation Context</p>
+                    <h2 class="text-3xl md:text-5xl font-bold leading-tight" id="sim-text">Terminal Output...</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="sim-options">
+                    <!-- Injected options -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 8: COMPARE MATRIX
+        =========================================== -->
+        <section id="view-compare" class="app-view pt-10">
+            <h1 class="text-5xl font-bold mb-4 text-center">Compare Matrix</h1>
+            <p class="text-gray-400 font-tech text-center mb-12">Analyze divergent pathways side-by-side.</p>
+
+            <div class="w-full flex flex-col lg:flex-row gap-8">
+                <div class="flex-1 holo-panel p-8 rounded-3xl flex flex-col">
+                    <select id="comp-a" class="bg-void border border-white/20 text-white text-xl font-bold rounded-xl p-4 w-full mb-8 focus:outline-none focus:border-primary appearance-none cursor-pointer" onchange="renderCompare()">
+                        <!-- Options injected -->
+                    </select>
+                    <div id="comp-a-stats" class="space-y-6 flex-grow"></div>
+                </div>
+
+                <div class="hidden lg:flex flex-col items-center justify-center w-16">
+                    <div class="h-full w-px bg-gradient-to-b from-transparent via-white/20 to-transparent"></div>
+                    <div class="w-12 h-12 rounded-full holo-panel flex items-center justify-center font-tech font-bold text-accent border border-white/10 my-4 shadow-[0_0_20px_rgba(6,182,212,0.3)]">VS</div>
+                    <div class="h-full w-px bg-gradient-to-b from-transparent via-white/20 to-transparent"></div>
+                </div>
+
+                <div class="flex-1 holo-panel p-8 rounded-3xl flex flex-col">
+                    <select id="comp-b" class="bg-void border border-white/20 text-white text-xl font-bold rounded-xl p-4 w-full mb-8 focus:outline-none focus:border-accent appearance-none cursor-pointer" onchange="renderCompare()">
+                        <!-- Options injected -->
+                    </select>
+                    <div id="comp-b-stats" class="space-y-6 flex-grow"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 9: CREATOR WALL (BHAT BOYKA)
+        =========================================== -->
+        <section id="view-creator" class="app-view !justify-center relative">
+            <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-creator/20 via-void to-void z-[-1] pointer-events-none"></div>
+            
+            <div class="w-full max-w-3xl holo-panel border border-creator/30 rounded-[3rem] p-12 text-center relative overflow-hidden shadow-[0_0_80px_rgba(245,158,11,0.15)] tilt-wrapper">
+                
+                <div class="tilt-element">
+                    <p class="font-tech text-creator text-sm tracking-widest uppercase mb-4 animate-pulse"><i class="fa-solid fa-code text-creator mr-2"></i> System Architect</p>
+                    <h1 class="text-6xl md:text-8xl font-extrabold mb-4 glitch-text gradient-gold" data-text="BHAT BOYKA">BHAT BOYKA</h1>
+                    <p class="text-xl text-gray-300 font-tech mb-10">Visionary | Developer | Digital Creator</p>
+                    
+                    <div class="w-full h-px bg-gradient-to-r from-transparent via-creator/50 to-transparent mb-10"></div>
+                    
+                    <p class="text-gray-400 mb-8 max-w-xl mx-auto leading-relaxed">
+                        The architect behind the matrix. bridging the gap between elegant UI, psychological algorithms, and unparalleled human-machine interaction.
+                    </p>
+
+                    <!-- Functional Social Grid -->
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 justify-center items-center">
+                        <a href="https://youtube.com/@aathir_hussain_bhat.?si=28tBVXAnqc0qJfAQ" target="_blank" rel="noopener noreferrer" class="interactive-btn flex flex-col items-center p-4 rounded-2xl bg-void/50 border border-white/10 hover:border-[#ff0000] hover:shadow-[0_0_20px_rgba(255,0,0,0.4)] transition group">
+                            <i class="fa-brands fa-youtube text-3xl mb-2 text-gray-400 group-hover:text-[#ff0000] transition transform group-hover:scale-110"></i>
+                            <span class="font-tech text-[10px] uppercase tracking-widest text-gray-500 group-hover:text-white">YouTube</span>
+                        </a>
+                        
+                        <a href="https://share.google/05cqDTY08eQEp74MH" target="_blank" rel="noopener noreferrer" class="interactive-btn flex flex-col items-center p-4 rounded-2xl bg-void/50 border border-white/10 hover:border-[#e1306c] hover:shadow-[0_0_20px_rgba(225,48,108,0.4)] transition group">
+                            <i class="fa-brands fa-instagram text-3xl mb-2 text-gray-400 group-hover:text-[#e1306c] transition transform group-hover:scale-110"></i>
+                            <span class="font-tech text-[10px] uppercase tracking-widest text-gray-500 group-hover:text-white">Instagram</span>
+                        </a>
+                        
+                        <a href="https://share.google/jWLCjCdUvzcd360cx" target="_blank" rel="noopener noreferrer" class="interactive-btn flex flex-col items-center p-4 rounded-2xl bg-void/50 border border-white/10 hover:border-[#1877f2] hover:shadow-[0_0_20px_rgba(24,119,242,0.4)] transition group md:col-span-1 col-span-2">
+                            <i class="fa-brands fa-facebook text-3xl mb-2 text-gray-400 group-hover:text-[#1877f2] transition transform group-hover:scale-110"></i>
+                            <span class="font-tech text-[10px] uppercase tracking-widest text-gray-500 group-hover:text-white">Facebook</span>
+                        </a>
+                        
+                        <a href="https://github.com/Aathir-Hussain-Bhat" target="_blank" rel="noopener noreferrer" class="interactive-btn flex flex-col items-center p-4 rounded-2xl bg-void/50 border border-white/10 hover:border-white hover:shadow-[0_0_20px_rgba(255,255,255,0.4)] transition group">
+                            <i class="fa-brands fa-github text-3xl mb-2 text-gray-400 group-hover:text-white transition transform group-hover:scale-110"></i>
+                            <span class="font-tech text-[10px] uppercase tracking-widest text-gray-500 group-hover:text-white">GitHub</span>
+                        </a>
+                        
+                        <a href="https://x.com/bhatboyka" target="_blank" rel="noopener noreferrer" class="interactive-btn flex flex-col items-center p-4 rounded-2xl bg-void/50 border border-white/10 hover:border-[#1da1f2] hover:shadow-[0_0_20px_rgba(29,161,242,0.4)] transition group">
+                            <i class="fa-brands fa-x-twitter text-3xl mb-2 text-gray-400 group-hover:text-[#1da1f2] transition transform group-hover:scale-110"></i>
+                            <span class="font-tech text-[10px] uppercase tracking-widest text-gray-500 group-hover:text-white">Twitter</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GLOBAL FLOATING NAVIGATION BAR (Updated with Creator Tab) -->
+        <nav class="fixed bottom-8 left-1/2 transform -translate-x-1/2 holo-panel border border-white/10 rounded-full px-8 py-4 flex gap-8 md:gap-10 shadow-2xl z-40 backdrop-blur-3xl">
+            <button onclick="nav('view-home')" class="nav-btn text-white hover:text-accent flex flex-col items-center group relative"><i class="fa-solid fa-layer-group text-xl mb-1 transition group-hover:-translate-y-1"></i><span class="text-[10px] font-tech uppercase tracking-widest opacity-50 group-hover:opacity-100">Hub</span></button>
+            <button onclick="nav('view-universe')" class="nav-btn text-gray-500 hover:text-accent flex flex-col items-center group relative"><i class="fa-solid fa-planet-ringed text-xl mb-1 transition group-hover:-translate-y-1"></i><span class="text-[10px] font-tech uppercase tracking-widest opacity-50 group-hover:opacity-100">Universe</span></button>
+            <button onclick="nav('view-compare')" class="nav-btn text-gray-500 hover:text-accent flex flex-col items-center group relative"><i class="fa-solid fa-scale-balanced text-xl mb-1 transition group-hover:-translate-y-1"></i><span class="text-[10px] font-tech uppercase tracking-widest opacity-50 group-hover:opacity-100">Compare</span></button>
+            <button onclick="nav('view-creator')" class="nav-btn text-creator/70 hover:text-creator flex flex-col items-center group relative"><i class="fa-solid fa-user-astronaut text-xl mb-1 transition group-hover:-translate-y-1"></i><span class="text-[10px] font-tech uppercase tracking-widest opacity-50 group-hover:opacity-100">Creator</span></button>
+        </nav>
+
+    </div>
+
+    <!-- FLOATING AI HUD -->
+    <div class="fixed bottom-32 right-8 z-50">
+        <button id="chat-toggle" class="interactive-btn w-16 h-16 rounded-full bg-gradient-to-tr from-primary to-accent shadow-[0_0_30px_rgba(139,92,246,0.6)] flex items-center justify-center text-2xl text-white hover:scale-110 transition group">
+            <i class="fa-solid fa-microchip group-hover:animate-spin"></i>
+        </button>
+        
+        <div id="chat-hud" class="hidden absolute bottom-20 right-0 w-[350px] holo-panel border border-white/20 rounded-3xl overflow-hidden flex flex-col shadow-2xl transform origin-bottom-right transition-all">
+            <div class="bg-gradient-to-r from-primary/20 to-transparent p-4 border-b border-white/10 flex justify-between items-center backdrop-blur-md">
+                <div class="flex items-center gap-3">
+                    <div class="w-2 h-2 rounded-full bg-accent animate-ping"></div>
+                    <span class="font-tech font-bold uppercase tracking-widest text-xs">Aura AI Agent</span>
+                </div>
+            </div>
+            <div id="chat-box" class="h-72 p-5 overflow-y-auto space-y-4 text-sm flex flex-col bg-void/80 scroll-smooth">
+                <div class="bg-white/5 p-3 rounded-2xl rounded-tl-sm self-start max-w-[85%] border border-white/5 text-gray-300">
+                    System initialized. I am Aura. How can I optimize your trajectory today?
+                </div>
+            </div>
+            <div class="p-3 bg-void/90 border-t border-white/10 flex gap-2">
+                <input type="text" id="chat-input" class="flex-1 bg-surface border border-white/10 rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-primary text-white" placeholder="Query matrix..." onkeypress="if(event.key==='Enter') sendChat()">
+                <button onclick="sendChat()" class="interactive-btn bg-white/10 hover:bg-primary/50 text-white px-4 rounded-xl transition"><i class="fa-solid fa-arrow-up"></i></button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ==========================================
+         CORE APPLICATION LOGIC (Vanilla JS + GSAP)
+    ================================================ -->
+    <script>
+        // -----------------------------------------
+        // 1. COMPREHENSIVE MASTER DATABASE EXTENSION
+        // -----------------------------------------
+        const masterDB =[
+            // AI & TECH CORE
+            {
+                id: "ai_engineer", title: "AI Architect", cat: "Tech Core", desc: "Design neural networks and AGI prototypes to solve complex humanity problems.",
+                stats: { income: 95, future: 100, risk: 5, freedom: 70, stress: 65, study: 80 },
+                sal: "$150k - $300k+", dem: "Extreme", riskText: "Near Zero", tags: ["Technical", "High Logic", "Remote Capable"],
+                roadmap:[
+                    { t: "Neural Math", d: "Master Calculus, Linear Algebra & Probabilities." },
+                    { t: "Deep Learning", d: "PyTorch architecture and Transformer models." },
+                    { t: "Systems Design", d: "Deploy scalable AI models via cloud infrastructure." }
+                ],
+                sim:[
+                    { time: "10:00", text: "Model accuracy collapses in production due to data drift.", o1: "Rollback to V1", o2: "Hotfix live weights", s1: 10, s2: 40 },
+                    { time: "15:00", text: "Server costs exceed $10k/day. CEO demands reduction.", o1: "Quantize Model", o2: "Request Budget", s1: 20, s2: 10 }
+                ]
+            },
+            {
+                id: "cyber_sec", title: "Ethical Hacker", cat: "Tech Core", desc: "Penetrate corporate firewalls to secure global infrastructure from malicious actors.",
+                stats: { income: 85, future: 95, risk: 10, freedom: 80, stress: 85, study: 60 },
+                sal: "$120k - $250k", dem: "High", riskText: "Low", tags: ["Analytical", "Adrenaline", "Remote Capable"],
+                roadmap:[
+                    { t: "Network Protocols", d: "Understand TCP/IP, OSI, and Subnetting deeply." },
+                    { t: "Offensive Sec", d: "Master Kali Linux, Metasploit, and Burp Suite." },
+                    { t: "Bug Bounties", d: "Hunt vulnerabilities on HackerOne for real experience." }
+                ],
+                sim:[
+                    { time: "02:00", text: "A zero-day exploit is detected on the main client server.", o1: "Sever Connection", o2: "Trace Attacker", s1: 20, s2: 60 },
+                    { time: "08:00", text: "Ransomware locked the database. Client asks to pay.", o1: "Refuse & Restore", o2: "Negotiate", s1: 30, s2: 50 }
+                ]
+            },
+            {
+                id: "blockchain_dev", title: "Web3/Blockchain Architect", cat: "Tech Core", desc: "Build decentralized finance protocols and smart contracts.",
+                stats: { income: 90, future: 85, risk: 15, freedom: 95, stress: 70, study: 70 },
+                sal: "$130k - $250k", dem: "Medium-High", riskText: "Low", tags:["Decentralized", "High Risk/Reward", "Remote"],
+                roadmap:[
+                    { t: "Cryptography", d: "Understand hashing, public keys, and consensus mechanisms." },
+                    { t: "Smart Contracts", d: "Master Solidity and Rust for Ethereum/Solana." },
+                    { t: "Protocol Auditing", d: "Learn to secure contracts against flash loan attacks." }
+                ],
+                sim:[
+                    { time: "12:00", text: "A bug in your smart contract risks draining $5M.", o1: "Pause Protocol", o2: "Deploy Quick Patch", s1: 40, s2: 60 },
+                    { time: "18:00", text: "A massive VC wants to fund your new DeFi token.", o1: "Take the Deal", o2: "Bootstrap it", s1: 20, s2: 10 }
+                ]
+            },
+            {
+                id: "cloud_architect", title: "Cloud Systems Architect", cat: "Tech Core", desc: "Design and manage the massive server infrastructures that power the modern internet.",
+                stats: { income: 90, future: 95, risk: 10, freedom: 75, stress: 60, study: 60 },
+                sal: "$140k - $220k", dem: "Extremely High", riskText: "Very Low", tags: ["Infrastructure", "High Stability", "Logical"],
+                roadmap:[
+                    { t: "Networking Basics", d: "Understand DNS, Load Balancing, and VPCs." },
+                    { t: "Cloud Providers", d: "Master AWS, Google Cloud, or Azure services." },
+                    { t: "Infrastructure as Code", d: "Learn Terraform and Kubernetes for scalability." }
+                ],
+                sim:[
+                    { time: "03:00 AM", text: "Primary AWS region goes down taking the app offline.", o1: "Failover to Backup", o2: "Wait for AWS Fix", s1: 30, s2: 80 }
+                ]
+            },
+
+            // ESCAPE CROWD / CREATOR
+            {
+                id: "creator", title: "Digital Architect (Creator)", cat: "Escape Crowd", desc: "Build audience-owned media empires using AI tools and algorithmic storytelling.",
+                stats: { income: 100, future: 85, risk: 40, freedom: 100, stress: 50, study: 20 },
+                sal: "Unlimited", dem: "High", riskText: "Medium", tags: ["Creative", "High Freedom", "Glitch Matrix"],
+                roadmap:[
+                    { t: "Attention Psychology", d: "Learn hook structures, retention, and human behavior." },
+                    { t: "Tool Stack", d: "Master Premiere, Midjourney, and Gen-AI video." },
+                    { t: "Monetization", d: "Convert attention into SaaS products or digital goods." }
+                ],
+                sim:[
+                    { time: "11:00", text: "Algorithm update crashes your views by 80%.", o1: "Pivot Format", o2: "Post More", s1: 10, s2: 40 },
+                    { time: "18:00", text: "A sponsor offers $50k but the product is slightly unethical.", o1: "Reject Offer", o2: "Take the Bag", s1: 10, s2: 30 }
+                ]
+            },
+            {
+                id: "prompt_engineer", title: "AI Prompt Engineer", cat: "Escape Crowd", desc: "Craft highly optimized linguistic structures to manipulate Large Language Models.",
+                stats: { income: 80, future: 90, risk: 40, freedom: 90, stress: 30, study: 30 },
+                sal: "$90k - $160k", dem: "Very High", riskText: "Medium", tags: ["Linguistics", "Remote", "Emerging"],
+                roadmap:[
+                    { t: "LLM Mechanics", d: "Understand how tokenization and attention heads work." },
+                    { t: "Advanced Prompting", d: "Master Chain-of-Thought and Few-Shot prompting." },
+                    { t: "Integration", d: "Connect prompts to APIs via LangChain or Python." }
+                ],
+                sim:[
+                    { time: "14:00", text: "The AI is hallucinating facts for a legal client.", o1: "Restrict Temperature", o2: "Add System Guardrails", s1: 10, s2: 20 }
+                ]
+            },
+
+            // MEDICINE & HEALTHCARE
+            {
+                id: "surgeon", title: "Neurosurgeon", cat: "Medicine", desc: "Operate on the human brain with sub-millimeter precision under extreme stakes.",
+                stats: { income: 98, future: 90, risk: 5, freedom: 10, stress: 100, study: 100 },
+                sal: "$400k - $1M+", dem: "Stable", riskText: "Very Low", tags:["High Stress", "Status", "Physical Precision"],
+                roadmap:[
+                    { t: "Pre-Med", d: "Achieve top 1% academic standing in biological sciences." },
+                    { t: "Medical School", d: "Endure 4 years of rigorous physiological mapping." },
+                    { t: "Residency", d: "7 years of 80-hour work weeks perfecting surgical craft." }
+                ],
+                sim:[
+                    { time: "04:00", text: "Patient hemorrhages mid-craniotomy.", o1: "Clamp Artery Fast", o2: "Call Chief", s1: 60, s2: 20 },
+                    { time: "22:00", text: "You've been awake 20 hours. Another trauma arrives.", o1: "Scrub In", o2: "Hand off", s1: 50, s2: 10 }
+                ]
+            },
+            {
+                id: "biotech_engineer", title: "Biomedical Engineer", cat: "Medicine", desc: "Design artificial organs, prosthetics, and robotic surgical instruments.",
+                stats: { income: 85, future: 95, risk: 10, freedom: 50, stress: 60, study: 80 },
+                sal: "$95k - $160k", dem: "High", riskText: "Low", tags:["Innovation", "Laboratory", "Life-Saving"],
+                roadmap:[
+                    { t: "Core Sciences", d: "Master Biology, Chemistry, and Mechanical Engineering." },
+                    { t: "Biomaterials", d: "Study how synthetic materials interact with human tissue." },
+                    { t: "FDA Compliance", d: "Learn the rigorous testing standards for medical devices." }
+                ],
+                sim:[
+                    { time: "09:00", text: "A new prosthetic limb prototype fails stress testing.", o1: "Change Material", o2: "Redesign Joint", s1: 20, s2: 30 }
+                ]
+            },
+            {
+                id: "psychiatrist", title: "Psychiatrist", cat: "Medicine", desc: "Diagnose and treat complex mental illnesses through therapy and neuro-pharmacology.",
+                stats: { income: 90, future: 90, risk: 10, freedom: 60, stress: 75, study: 90 },
+                sal: "$220k - $300k", dem: "Very High", riskText: "Very Low", tags: ["Empathy", "High Study", "Impact"],
+                roadmap:[
+                    { t: "Medical School", d: "Complete standard medical degree (MD or DO)." },
+                    { t: "Psych Residency", d: "4 years specializing in mental health and psychopharmacology." },
+                    { t: "Private Practice", d: "Establish a clinic or join a hospital network." }
+                ],
+                sim:[
+                    { time: "16:00", text: "A patient is experiencing a severe manic episode in your office.", o1: "De-escalate Verbally", o2: "Call Security/Medic", s1: 40, s2: 60 }
+                ]
+            },
+
+            // ENGINEERING & HARDWARE
+            {
+                id: "aerospace_engineer", title: "Aerospace Engineer", cat: "Engineering", desc: "Design aircraft, spacecraft, satellites, and missiles for the future of orbital travel.",
+                stats: { income: 85, future: 90, risk: 15, freedom: 30, stress: 70, study: 85 },
+                sal: "$110k - $180k", dem: "Medium", riskText: "Low", tags: ["Physics", "Defense/Space", "Complex"],
+                roadmap:[
+                    { t: "Fluid Dynamics", d: "Master calculus, thermodynamics, and aerodynamics." },
+                    { t: "CAD & Simulation", d: "Learn SolidWorks, AutoCAD, and wind-tunnel simulation." },
+                    { t: "Propulsion Systems", d: "Study rocket engines and orbital mechanics." }
+                ],
+                sim:[
+                    { time: "11:00", text: "Simulation shows the rocket fairing will fail at Max-Q.", o1: "Add Reinforcement", o2: "Change Trajectory", s1: 30, s2: 50 }
+                ]
+            },
+            {
+                id: "mechatronics", title: "Robotics/Mechatronics Engineer", cat: "Engineering", desc: "Merge mechanical, electrical, and software engineering to build autonomous robots.",
+                stats: { income: 88, future: 98, risk: 5, freedom: 40, stress: 65, study: 80 },
+                sal: "$100k - $170k", dem: "Extreme", riskText: "Zero", tags:["Hardware", "AI Integration", "Hands-On"],
+                roadmap:[
+                    { t: "Circuitry & Kinematics", d: "Learn how joints and electrical signals interact." },
+                    { t: "Embedded Systems", d: "Program microcontrollers using C++ and Python." },
+                    { t: "Computer Vision", d: "Integrate cameras so robots can perceive environments." }
+                ],
+                sim:[
+                    { time: "14:00", text: "The robotic arm is jittering and dropping payloads.", o1: "Recalibrate Sensors", o2: "Rewrite PID Logic", s1: 20, s2: 40 }
+                ]
+            },
+
+            // BUSINESS & FINANCE
+            {
+                id: "quant_analyst", title: "Quantitative Analyst (Quant)", cat: "Finance", desc: "Use advanced mathematics and algorithms to predict market movements and trade millions.",
+                stats: { income: 100, future: 85, risk: 30, freedom: 20, stress: 95, study: 95 },
+                sal: "$200k - $500k+", dem: "High", riskText: "Medium", tags: ["Math Heavy", "Wall Street", "Extreme Stress"],
+                roadmap:[
+                    { t: "Advanced Math", d: "Ph.D. level Statistics, Stochastic Calculus, and Probability." },
+                    { t: "Algorithmic Coding", d: "Master C++ and Python for ultra-low latency trading." },
+                    { t: "Financial Modeling", d: "Build predictive models based on historical market data." }
+                ],
+                sim:[
+                    { time: "09:30", text: "Market opens. Your algorithm starts losing $10,000 per second.", o1: "Kill Switch", o2: "Trust the Math", s1: 80, s2: 100 }
+                ]
+            },
+            {
+                id: "venture_capitalist", title: "Venture Capitalist", cat: "Finance", desc: "Identify, fund, and advise high-growth tech startups aiming to change the world.",
+                stats: { income: 95, future: 90, risk: 80, freedom: 60, stress: 70, study: 60 },
+                sal: "$150k - $1M+ (Carry)", dem: "Competitive", riskText: "Low", tags:["Networking", "High Risk", "Business"],
+                roadmap:[
+                    { t: "Industry Experience", d: "Build a successful startup or work in Investment Banking." },
+                    { t: "Network Building", d: "Connect with elite founders and angel investors." },
+                    { t: "Deal Sourcing", d: "Learn to analyze term sheets, equity, and market fit." }
+                ],
+                sim:[
+                    { time: "13:00", text: "A founder pitches a wild AI idea. No revenue, but great tech.", o1: "Invest $2M", o2: "Pass for now", s1: 50, s2: 10 }
+                ]
+            },
+
+            // DESIGN & ARCHITECTURE
+            {
+                id: "ui_ux_designer", title: "UI/UX Product Designer", cat: "Design", desc: "Design the psychology, aesthetics, and user flows of digital applications.",
+                stats: { income: 80, future: 80, risk: 40, freedom: 85, stress: 40, study: 40 },
+                sal: "$80k - $150k", dem: "High", riskText: "Medium", tags: ["Creative", "Psychology", "Remote"],
+                roadmap:[
+                    { t: "Design Theory", d: "Learn color theory, typography, and visual hierarchy." },
+                    { t: "Tool Mastery", d: "Master Figma, Prototyping, and Wireframing." },
+                    { t: "User Research", d: "Conduct A/B testing and psychological user interviews." }
+                ],
+                sim:[
+                    { time: "10:00", text: "Users are abandoning the app at the checkout screen.", o1: "Redesign Button", o2: "Simplify Form", s1: 10, s2: 20 }
+                ]
+            },
+            {
+                id: "metaverse_architect", title: "Virtual Space Architect", cat: "Design", desc: "Design immersive 3D environments, VR cities, and digital real estate.",
+                stats: { income: 85, future: 95, risk: 20, freedom: 90, stress: 40, study: 50 },
+                sal: "$90k - $170k", dem: "Emerging", riskText: "Low", tags:["3D/VR", "Creative", "Future Proof"],
+                roadmap:[
+                    { t: "3D Modeling", d: "Master Blender, Maya, or Cinema4D." },
+                    { t: "Game Engines", d: "Learn Unreal Engine 5 or Unity for interactive physics." },
+                    { t: "Spatial Computing", d: "Design for Apple Vision Pro and Meta Quest interfaces." }
+                ],
+                sim:[
+                    { time: "15:00", text: "The VR environment is causing users motion sickness.", o1: "Reduce Frame Drop", o2: "Change Locomotion", s1: 30, s2: 20 }
+                ]
+            },
+
+            // SCIENCE & RESEARCH
+            {
+                id: "astrophysicist", title: "Astrophysicist", cat: "Science", desc: "Study the universe, black holes, dark matter, and planetary systems.",
+                stats: { income: 70, future: 80, risk: 10, freedom: 50, stress: 40, study: 100 },
+                sal: "$80k - $130k", dem: "Low", riskText: "Low", tags: ["Academia", "Research", "Deep Space"],
+                roadmap:[
+                    { t: "Physics & Math", d: "Get a B.S. in Physics and Advanced Mathematics." },
+                    { t: "Doctorate (Ph.D.)", d: "Spend 5-7 years researching a specific cosmic phenomenon." },
+                    { t: "Observatory Work", d: "Analyze data from James Webb or radio telescopes." }
+                ],
+                sim:[
+                    { time: "23:00", text: "Telescope data shows an anomaly that contradicts your thesis.", o1: "Publish Anyway", o2: "Scrap & Rethink", s1: 40, s2: 60 }
+                ]
+            },
+            {
+                id: "climate_engineer", title: "Climate Restoration Engineer", cat: "Science", desc: "Develop massive geoengineering projects to reverse climate change.",
+                stats: { income: 85, future: 100, risk: 5, freedom: 40, stress: 60, study: 85 },
+                sal: "$90k - $160k", dem: "Rising Rapidly", riskText: "Low", tags: ["Environment", "Impact", "Global Scale"],
+                roadmap:[
+                    { t: "Environmental Science", d: "Study atmospheric chemistry and earth systems." },
+                    { t: "Geo-Engineering", d: "Research carbon capture and solar radiation management." },
+                    { t: "Policy & Scaling", d: "Work with governments to deploy planetary-scale tech." }
+                ],
+                sim:[
+                    { time: "14:00", text: "Your carbon capture facility is consuming too much power.", o1: "Switch to Solar", o2: "Optimize Chemical Bath", s1: 20, s2: 40 }
+                ]
+            },
+
+            // SKILLED TRADES & PRACTICAL
+            {
+                id: "drone_specialist", title: "Drone Technician/Pilot", cat: "Trades", desc: "Build, repair, and pilot complex drone systems for cinema, agriculture, or defense.",
+                stats: { income: 75, future: 90, risk: 10, freedom: 80, stress: 30, study: 20 },
+                sal: "$60k - $120k", dem: "High", riskText: "Low", tags: ["Hands-on", "Outdoors", "Hardware"],
+                roadmap:[
+                    { t: "Flight Mechanics", d: "Learn aerodynamics and get FAA Part 107 certified." },
+                    { t: "Hardware Repair", d: "Master soldering, ESC tuning, and sensor calibration." },
+                    { t: "Industry Specialization", d: "Choose between filmmaking, surveying, or agriculture." }
+                ],
+                sim:[
+                    { time: "13:00", text: "A $10,000 cinema drone loses GPS connection over a lake.", o1: "Switch to Manual", o2: "Trigger Auto-Return", s1: 80, s2: 20 }
+                ]
+            },
+
+            // GOVERNMENT & LAW
+            {
+                id: "intelligence_analyst", title: "Intelligence Analyst", cat: "Government", desc: "Analyze global data, communications, and satellite imagery to protect national security.",
+                stats: { income: 75, future: 85, risk: 20, freedom: 10, stress: 80, study: 70 },
+                sal: "$80k - $140k", dem: "Stable", riskText: "Medium", tags:["Classified", "Government", "Analytical"],
+                roadmap:[
+                    { t: "International Relations", d: "Study geopolitics, languages, or cybersecurity." },
+                    { t: "Clearance Process", d: "Pass rigorous background checks and polygraphs." },
+                    { t: "Data Synthesis", d: "Learn to turn raw intercepts into actionable reports." }
+                ],
+                sim:[
+                    { time: "07:00", text: "Chatter intercepts indicate a possible threat, but data is weak.", o1: "Flag to Director", o2: "Wait for Confirmation", s1: 60, s2: 40 }
+                ]
+            },
+            {
+                id: "cyber_law_expert", title: "Cyber Law & AI Policy Expert", cat: "Law", desc: "Navigate the legal complexities of AI copyright, data privacy, and digital crime.",
+                stats: { income: 95, future: 95, risk: 10, freedom: 50, stress: 70, study: 90 },
+                sal: "$150k - $300k", dem: "Extreme", riskText: "Low", tags: ["Legal", "AI Ethics", "High Reading"],
+                roadmap:[
+                    { t: "Law School (JD)", d: "Complete 3 years of rigorous legal education." },
+                    { t: "Tech Specialization", d: "Study IP law, GDPR, and emerging AI regulations." },
+                    { t: "Corporate/Gov Advisory", d: "Advise tech giants or lawmakers on compliance." }
+                ],
+                sim:[
+                    { time: "10:00", text: "Client's AI model is sued for training on copyrighted art.", o1: "Settle Out of Court", o2: "Argue Fair Use", s1: 20, s2: 60 }
+                ]
+            }
+        ];
+
+        // -----------------------------------------
+        // 2. STATE & UI CONTROLLERS
+        // -----------------------------------------
+        let userState = JSON.parse(localStorage.getItem('ns_matrix_v5')) || null;
+        let radarChartInstance = null;
+        let glitchMode = false;
+        let currentView = '';
+
+        // Custom Cursor Logic
+        const cursor = document.getElementById('custom-cursor');
+        const trail = document.getElementById('cursor-trail');
+        document.addEventListener('mousemove', (e) => {
+            document.documentElement.style.setProperty('--cursor-x', e.clientX + 'px');
+            document.documentElement.style.setProperty('--cursor-y', e.clientY + 'px');
+            cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px';
+            setTimeout(() => { trail.style.left = e.clientX + 'px'; trail.style.top = e.clientY + 'px'; }, 50);
+        });
+        
+        document.addEventListener('mouseover', (e) => {
+            if(e.target.closest('button, a, select, .interactive-btn, .nav-btn')) cursor.classList.add('hovering');
+            else cursor.classList.remove('hovering');
+        });
+
+        // Navigation Engine with GSAP
+        function nav(viewId) {
+            if(currentView === viewId) return;
+            const currentEl = document.querySelector('.app-view.active');
+            const nextEl = document.getElementById(viewId);
+            
+            window.scrollTo(0,0);
+            
+            if(currentEl) {
+                gsap.to(currentEl, { opacity: 0, y: -20, duration: 0.4, ease: "power2.in", onComplete: () => {
+                    currentEl.classList.remove('active');
+                    nextEl.classList.add('active');
+                    gsap.fromTo(nextEl, {opacity: 0, y: 20}, {opacity: 1, y: 0, duration: 0.6, ease: "power3.out"});
+                }});
+            } else {
+                nextEl.classList.add('active');
+                gsap.fromTo(nextEl, {opacity: 0}, {opacity: 1, duration: 1});
+            }
+            
+            currentView = viewId;
+            
+            // View Specific Initializers
+            if(viewId === 'view-home') initHome();
+            if(viewId === 'view-universe') initUniverse();
+            if(viewId === 'view-compare') initCompare();
+            
+            // Update Nav Highlighting
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if(btn.getAttribute('onclick').includes(viewId)) {
+                    btn.classList.add('text-white');
+                    if(viewId === 'view-creator') btn.classList.add('text-creator', 'glow-text-primary');
+                } else {
+                    btn.classList.remove('text-white', 'text-creator', 'glow-text-primary');
+                }
+            });
+        }
+
+        // Boot Sequence
+        window.onload = () => {
+            if(userState && userState.ready) {
+                nav('view-home');
+            } else {
+                nav('view-boot');
+                runBootSequence();
+            }
+        };
+
+        function runBootSequence() {
+            const term = document.getElementById('boot-terminal');
+            const lines =[
+                "Establishing secure connection to mainframe...",
+                "Bypassing standard educational models...",
+                "Loading DEEP cognitive assessment algorithms...",
+                "Matrix initialization complete."
+            ];
+            
+            let tl = gsap.timeline();
+            lines.forEach((line, i) => {
+                tl.to(term, { duration: 1, text: term.innerHTML + `<br>[SYSTEM] ${line}`, ease: "none", delay: 0.2 });
+            });
+            tl.to('#boot-logo', { opacity: 1, y: 0, duration: 1, ease: "back.out(1.7)" }, "+=0.5");
+        }
+
+        function initAuth() { nav('view-auth'); }
+        function sysLogout() { localStorage.removeItem('ns_matrix_v5'); location.reload(); }
+
+        // -----------------------------------------
+        // 3. DEEP AI ASSESSMENT ENGINE (10 Questions)
+        // -----------------------------------------
+        const qData =[
+            { q: "A complex system breaks down. Your first instinct?", opts:[{t: "Analyze the data logs", v:"Logic"}, {t: "Redesign it from scratch", v:"Creative"}, {t: "Delegate repairs to specialists", v:"Lead"}] },
+            { q: "Select your optimal environment.", opts:[{t: "A high-stakes operating room", v:"Stress"}, {t: "A solitary multi-monitor setup", v:"Logic"}, {t: "A chaotic startup garage", v:"Lead"}] },
+            { q: "What motivates your ultimate output?", opts:[{t: "Solving the unsolvable puzzle", v:"Logic"}, {t: "Absolute financial & location freedom", v:"Freedom"}, {t: "Saving/impacting human lives directly", v:"Empathy"}] },
+            { q: "You are handed a massive project with zero instructions.", opts:[{t: "Invent a new, unorthodox framework", v:"Creative"}, {t: "Break it down into mathematical milestones", v:"Logic"}, {t: "Assemble a team to tackle it together", v:"Lead"}] },
+            { q: "A teammate makes a critical error that costs the project.", opts:[{t: "Privately mentor them through the fix", v:"Empathy"}, {t: "Take charge and shield them from the boss", v:"Lead"}, {t: "Take the hit and work 24 hours to fix it", v:"Stress"}] },
+            { q: "How do you prefer to absorb new paradigms (learning)?", opts:[{t: "Reading whitepapers and documentation", v:"Logic"}, {t: "Watching aesthetic, high-quality video essays", v:"Creative"}, {t: "Traveling and experiencing it hands-on", v:"Freedom"}] },
+            { q: "Define your ultimate endgame (Success).", opts:[{t: "Working from a laptop on a remote island", v:"Freedom"}, {t: "Ringing the bell at a company IPO", v:"Lead"}, {t: "Curing a disease or ending suffering", v:"Empathy"}] },
+            { q: "The deadline is in 2 hours. The system is 50% done.", opts:[{t: "Enter a flow state; pressure fuels me", v:"Stress"}, {t: "Cut non-essential features instantly (Triage)", v:"Logic"}, {t: "Rally the team for a final sprint", v:"Lead"}] },
+            { q: "A disruptive AI threatens your entire industry.", opts:[{t: "Use it to create entirely new forms of media", v:"Creative"}, {t: "Pivot your business to sell the AI tools", v:"Lead"}, {t: "Use it to automate your job and work less", v:"Freedom"}] },
+            { q: "What is your preferred method of communication?", opts:[{t: "Deep, 1-on-1 emotional conversations", v:"Empathy"}, {t: "Structured, bullet-point emails", v:"Logic"}, {t: "Asynchronous voice notes while walking", v:"Freedom"}] }
+        ];
+        
+        let qIndex = 0; let qScores = { Logic: 5, Creative: 5, Lead: 5, Stress: 2, Freedom: 5, Empathy: 5 };
+
+        function startAssessment() {
+            const name = document.getElementById('auth-name').value || "Traveler";
+            userState = { name: name, ready: false };
+            nav('view-assessment');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            if(qIndex >= qData.length) return endAssessment();
+            
+            const q = qData[qIndex];
+            document.getElementById('quiz-status').innerText = `Synapse Calibration ${qIndex+1}/${qData.length}`;
+            document.getElementById('quiz-progress-text').innerText = `${Math.round((qIndex/qData.length)*100)}%`;
+            gsap.to('#quiz-bar', { width: `${(qIndex/qData.length)*100}%`, duration: 0.5 });
+            
+            const qEl = document.getElementById('quiz-q');
+            qEl.innerText = q.q;
+            gsap.fromTo(qEl, {opacity: 0, x: -30}, {opacity: 1, x: 0, duration: 0.5});
+
+            const optsEl = document.getElementById('quiz-options');
+            optsEl.innerHTML = '';
+            
+            q.opts.forEach((o, i) => {
+                const btn = document.createElement('button');
+                btn.className = "holo-panel p-8 rounded-2xl text-left font-bold text-xl hover:bg-white/5 hover:border-primary/50 transition tilt-element";
+                btn.innerHTML = `<span class="text-primary mr-4 opacity-50">0${i+1}</span> ${o.t}`;
+                btn.onclick = () => answer(o.v);
+                optsEl.appendChild(btn);
+            });
+            gsap.fromTo('#quiz-options button', {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.5, stagger: 0.1});
+            
+            applyTiltEffect();
+        }
+
+        function answer(val) { qScores[val] += 4; qIndex++; renderQuestion(); }
+
+        function endAssessment() {
+            nav('view-processing');
+            const logs = document.getElementById('proc-logs');
+            const tl = gsap.timeline();['Mapping cognitive variables...', 'Cross-referencing global economic models...', 'Analyzing deep psychological markers...', 'Filtering low-probability outcomes...', 'Generating Optimal Blueprint.'].forEach((l, i) => {
+                tl.to(logs, { duration: 0.8, text: logs.innerHTML + `<br><span class='text-accent'>></span> ${l}`, ease: "none" });
+            });
+            
+            // Determine Archetype dynamically based on max score
+            const highest = Object.keys(qScores).reduce((a,b) => qScores[a] > qScores[b] ? a : b);
+            const archMap = { Logic: "The Architect", Creative: "The Visionary", Lead: "The Commander", Freedom: "The Digital Nomad", Empathy: "The Healer", Stress: "The Operator" };
+            
+            userState.archetype = archMap[highest] || "The Innovator";
+            // Normalize scores for radar chart
+            userState.radar =[
+                Math.min((qScores.Logic / 35) * 15, 15), 
+                Math.min((qScores.Creative / 35) * 15, 15), 
+                Math.min((qScores.Lead / 35) * 15, 15), 
+                Math.min((qScores.Empathy / 35) * 15, 15), 
+                Math.min((qScores.Stress / 25) * 15, 15)
+            ];
+            userState.ready = true;
+            localStorage.setItem('ns_matrix_v5', JSON.stringify(userState));
+            
+            tl.call(() => nav('view-home'));
+        }
+
+        // 3D Tilt Physics
+        function applyTiltEffect() {
+            document.querySelectorAll('.tilt-wrapper').forEach(wrap => {
+                wrap.addEventListener('mousemove', e => {
+                    const rect = wrap.getBoundingClientRect();
+                    const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+                    const xPct = (x / rect.width - 0.5) * 20; const yPct = (y / rect.height - 0.5) * -20;
+                    gsap.to(wrap.children, { rotateY: xPct, rotateX: yPct, duration: 0.5, ease: "power2.out" });
+                });
+                wrap.addEventListener('mouseleave', () => {
+                    gsap.to(wrap.children, { rotateY: 0, rotateX: 0, duration: 0.5, ease: "power2.out" });
+                });
+            });
+        }
+
+        // -----------------------------------------
+        // 4. COMMAND CENTER (HOME)
+        // -----------------------------------------
+        function toggleGlitchMode() {
+            glitchMode = !glitchMode;
+            document.body.classList.toggle('glitch-mode');
+            if(glitchMode) {
+                document.getElementById('home-greeting').innerText = "Matrix Bypassed.";
+                document.getElementById('home-greeting').classList.add('text-glitch');
+                injectHomeMatches(['creator', 'cyber_sec']);
+            } else {
+                document.getElementById('home-greeting').innerText = `Welcome, ${userState.name}.`;
+                document.getElementById('home-greeting').classList.remove('text-glitch');
+                injectHomeMatches(['surgeon', 'ai_engineer']);
+            }
+        }
+
+        function initHome() {
+            document.getElementById('home-greeting').innerText = `Welcome, ${userState.name}.`;
+            const archEl = document.getElementById('home-archetype');
+            archEl.innerText = userState.archetype;
+            archEl.setAttribute('data-text', userState.archetype);
+
+            gsap.fromTo('#xp-counter', { innerHTML: 0 }, { innerHTML: 4250, duration: 2, snap: { innerHTML: 1 }, ease: "power3.out" });
+
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            if(radarChartInstance) radarChartInstance.destroy();
+            Chart.defaults.color = 'rgba(255,255,255,0.5)';
+            radarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Logic', 'Creativity', 'Leadership', 'Empathy', 'Stress Tol.'],
+                    datasets: [{ data: userState.radar || [8,7,6,5,8], backgroundColor: 'rgba(139, 92, 246, 0.3)', borderColor: '#8b5cf6', pointBackgroundColor: '#06b6d4', borderWidth: 2 }]
+                },
+                options: { scales: { r: { angleLines: {color: 'rgba(255,255,255,0.05)'}, grid: {color: 'rgba(255,255,255,0.05)'}, ticks: {display: false, max: 15, min: 0} } }, plugins: {legend: {display: false}} }
+            });
+
+            injectHomeMatches(['blockchain_dev', 'quant_analyst']);
+        }
+
+        function injectHomeMatches(ids) {
+            const container = document.getElementById('home-matches');
+            container.innerHTML = '';
+            ids.forEach(id => {
+                const c = masterDB.find(x => x.id === id);
+                if(!c) return;
+                container.innerHTML += `
+                    <div class="holo-card p-6 rounded-3xl cursor-pointer" onclick="navToDetail('${c.id}')">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-xs font-tech text-gray-500 uppercase">${c.cat}</span>
+                            <span class="text-accent text-sm"><i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                        <h4 class="text-2xl font-bold mb-1">${c.title}</h4>
+                        <p class="text-xs text-success font-tech">${c.sal}</p>
+                    </div>
+                `;
+            });
+        }
+
+        // -----------------------------------------
+        // 5. UNIVERSE EXPLORER (Dynamically Handles Categories)
+        // -----------------------------------------
+        let activeFilter = 'All';
+
+        function initUniverse() {
+            // Generate Dynamic Filters based on DB
+            const filterContainer = document.getElementById('universe-filters');
+            const categories = ['All', ...new Set(masterDB.map(c => c.cat))];
+            
+            filterContainer.innerHTML = categories.map(cat => `
+                <button onclick="filterUniverse('${cat}')" class="holo-panel px-6 py-2 rounded-full text-sm font-tech ${cat === activeFilter ? 'border-accent text-accent' : 'hover:border-white/30 text-gray-400'}">${cat}</button>
+            `).join('');
+
+            renderUniverseGrid();
+        }
+
+        function filterUniverse(cat) {
+            activeFilter = cat;
+            initUniverse(); // Re-render buttons
+        }
+
+        function renderUniverseGrid() {
+            const grid = document.getElementById('universe-grid');
+            grid.innerHTML = '';
+            
+            const filteredDB = activeFilter === 'All' ? masterDB : masterDB.filter(c => c.cat === activeFilter);
+            
+            filteredDB.forEach((c, i) => {
+                const isGlitch = c.cat === 'Escape Crowd';
+                const card = `
+                    <div class="holo-card p-8 rounded-3xl cursor-pointer flex flex-col h-full relative overflow-hidden group" onclick="navToDetail('${c.id}')">
+                        ${isGlitch ? '<div class="absolute top-0 right-0 bg-glitch text-void text-[10px] font-bold px-3 py-1 rounded-bl-xl z-10 animate-pulse">GLITCH</div>' : ''}
+                        <div class="flex flex-wrap gap-2 mb-4 relative z-10">
+                            ${c.tags.slice(0,2).map(t => `<span class="bg-void/80 border border-white/10 px-2 py-1 rounded text-[10px] uppercase tracking-widest text-gray-400">${t}</span>`).join('')}
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2 relative z-10">${c.title}</h3>
+                        <p class="text-gray-400 text-sm mb-6 flex-grow relative z-10 line-clamp-3">${c.desc}</p>
+                        <div class="border-t border-white/5 pt-4 flex justify-between font-tech text-xs relative z-10">
+                            <span class="text-success">${c.sal}</span>
+                            <span class="text-accent">Demand: ${c.dem}</span>
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    </div>
+                `;
+                grid.innerHTML += card;
+            });
+            gsap.fromTo('#universe-grid > div', {opacity: 0, y: 20}, {opacity: 1, y: 0, stagger: 0.05, duration: 0.4});
+        }
+
+        // -----------------------------------------
+        // 6. DETAIL / BLUEPRINT
+        // -----------------------------------------
+        let activeCareer = null;
+        function navToDetail(id) {
+            activeCareer = masterDB.find(c => c.id === id);
+            
+            document.getElementById('det-cat').innerText = activeCareer.cat;
+            document.getElementById('det-title').innerText = activeCareer.title;
+            document.getElementById('det-desc').innerText = activeCareer.desc;
+            document.getElementById('det-sal').innerText = activeCareer.sal;
+            document.getElementById('det-dem').innerText = activeCareer.dem;
+            document.getElementById('det-risk').innerText = activeCareer.riskText;
+            
+            document.getElementById('det-skills').innerHTML = activeCareer.tags.map(t => `<span class="bg-primary/10 text-primary border border-primary/30 px-4 py-2 rounded-lg text-sm">${t}</span>`).join('');
+            
+            const rm = document.getElementById('det-roadmap');
+            rm.innerHTML = '<div class="timeline-line"></div>';
+            activeCareer.roadmap.forEach((r, i) => {
+                rm.innerHTML += `
+                    <div class="relative flex items-start group">
+                        <div class="timeline-node mt-1.5 group-hover:bg-accent transition-colors duration-300"></div>
+                        <div class="bg-void/80 holo-panel p-6 rounded-2xl w-full hover:border-accent/50 transition duration-300 transform group-hover:translate-x-2">
+                            <h4 class="font-bold text-lg mb-2 text-white">${r.t}</h4>
+                            <p class="text-gray-400 text-sm">${r.d}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            nav('view-detail');
+        }
+
+        // -----------------------------------------
+        // 7. REALITY SIMULATION ENGINE
+        // -----------------------------------------
+        let simIndex = 0; let currentStress = 20;
+
+        function startSimulation() {
+            simIndex = 0; currentStress = 20;
+            nav('view-sim');
+            updateSimHUD();
+            renderSimStep();
+        }
+
+        function renderSimStep() {
+            if(simIndex >= activeCareer.sim.length) return endSimulation();
+            
+            const s = activeCareer.sim[simIndex];
+            document.getElementById('sim-clock').innerText = s.time;
+            
+            const textEl = document.getElementById('sim-text');
+            textEl.innerHTML = '';
+            gsap.to(textEl, { duration: 1.5, text: s.text, ease: "none" });
+
+            const opts = document.getElementById('sim-options');
+            opts.innerHTML = '';
+            setTimeout(() => {
+                opts.innerHTML = `
+                    <button onclick="handleSimDecision(${s.s1})" class="holo-panel py-5 rounded-2xl font-bold text-lg hover:border-accent hover:bg-accent/10 transition">${s.o1}</button>
+                    <button onclick="handleSimDecision(${s.s2})" class="holo-panel py-5 rounded-2xl font-bold text-lg hover:border-danger hover:bg-danger/10 transition">${s.o2}</button>
+                `;
+                gsap.fromTo('#sim-options button', {opacity: 0, y: 10}, {opacity: 1, y: 0, duration: 0.3, stagger: 0.1});
+            }, 1500);
+        }
+
+        function handleSimDecision(stressAdd) {
+            currentStress += stressAdd;
+            simIndex++;
+            updateSimHUD();
+            renderSimStep();
+        }
+
+        function updateSimHUD() {
+            const pct = (simIndex / activeCareer.sim.length) * 100;
+            document.getElementById('sim-progress').style.width = `${pct}%`;
+            document.getElementById('sim-stress-bar').style.width = `${Math.min(currentStress, 100)}%`;
+            
+            if(currentStress > 80) {
+                document.getElementById('glitch-warning').classList.remove('hidden');
+                document.getElementById('view-sim').classList.add('glitch-mode');
+            } else {
+                document.getElementById('glitch-warning').classList.add('hidden');
+                document.getElementById('view-sim').classList.remove('glitch-mode');
+            }
+        }
+
+        function endSimulation() {
+            document.getElementById('sim-context').innerText = "SIMULATION TERMINATED";
+            document.getElementById('sim-text').innerText = `Trajectory Analysis: Stress Level ${currentStress}%. Returning to matrix.`;
+            document.getElementById('sim-options').innerHTML = `<button onclick="nav('view-detail')" class="col-span-1 md:col-span-2 bg-white text-void py-4 rounded-xl font-bold">Acknowledge</button>`;
+        }
+
+        // -----------------------------------------
+        // 8. COMPARE MATRIX
+        // -----------------------------------------
+        function initCompare() {
+            const selA = document.getElementById('comp-a'); const selB = document.getElementById('comp-b');
+            selA.innerHTML = ''; selB.innerHTML = '';
+            masterDB.forEach((c, i) => {
+                selA.innerHTML += `<option value="${c.id}" ${i===0?'selected':''}>${c.title}</option>`;
+                selB.innerHTML += `<option value="${c.id}" ${i===1?'selected':''}>${c.title}</option>`;
+            });
+            renderCompare();
+        }
+
+        function renderCompare() {
+            const a = masterDB.find(x => x.id === document.getElementById('comp-a').value);
+            const b = masterDB.find(x => x.id === document.getElementById('comp-b').value);
+            
+            if(!a || !b) return;
+
+            const metrics =[
+                {k:'income', l:'Income Potential', c:'bg-success'}, 
+                {k:'future', l:'Future Proof', c:'bg-primary'}, 
+                {k:'freedom', l:'Freedom Level', c:'bg-accent'}, 
+                {k:'stress', l:'Stress Load', c:'bg-danger'}
+            ];
+
+            const renderStats = (data) => metrics.map(m => `
+                <div>
+                    <div class="flex justify-between font-tech text-xs mb-2 text-gray-400"><span>${m.l}</span> <span>${data.stats[m.k]}%</span></div>
+                    <div class="w-full h-2 bg-white/5 rounded-full overflow-hidden"><div class="h-full ${m.c}" style="width: ${data.stats[m.k]}%"></div></div>
+                </div>
+            `).join('');
+
+            document.getElementById('comp-a-stats').innerHTML = renderStats(a);
+            document.getElementById('comp-b-stats').innerHTML = renderStats(b);
+        }
+
+        // -----------------------------------------
+        // 9. AI HUD (CHATBOT)
+        // -----------------------------------------
+        document.getElementById('chat-toggle').addEventListener('click', () => {
+            const hud = document.getElementById('chat-hud');
+            hud.classList.toggle('hidden');
+        });
+
+        function sendChat() {
+            const inp = document.getElementById('chat-input');
+            const box = document.getElementById('chat-box');
+            if(!inp.value.trim()) return;
+            
+            box.innerHTML += `<div class="bg-primary/20 p-3 rounded-2xl rounded-tr-sm self-end max-w-[85%] border border-primary/30 text-white">${inp.value}</div>`;
+            inp.value = '';
+            box.scrollTop = box.scrollHeight;
+            
+            setTimeout(() => {
+                box.innerHTML += `<div class="bg-white/5 p-3 rounded-2xl rounded-tl-sm self-start max-w-[85%] border border-white/5 text-gray-300">Processing query. The matrix indicates continuous adaptation is required. Explore the Universe tab to map new trajectories.</div>`;
+                box.scrollTop = box.scrollHeight;
+            }, 1000);
+        }
+
+        // Initialize 3D physics globally
+        applyTiltEffect();
+
+    </script>
+</body>
+  </html>
